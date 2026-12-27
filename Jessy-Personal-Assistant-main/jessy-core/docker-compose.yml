@@ -1,0 +1,19 @@
+services:
+  n8n:
+    build:
+      context: .
+      args:
+        N8N_IMAGE: ${N8N_IMAGE:?Set a reviewed pinned n8n image}
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - jessy-core_n8n_data:/home/node/.n8n
+    environment:
+      GENERIC_TIMEZONE: Asia/Kolkata
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set a strong unique key}
+      N8N_HOST: localhost
+      N8N_PROTOCOL: http
+      N8N_SECURE_COOKIE: "false"
+    restart: unless-stopped
+volumes:
+  jessy-core_n8n_data:

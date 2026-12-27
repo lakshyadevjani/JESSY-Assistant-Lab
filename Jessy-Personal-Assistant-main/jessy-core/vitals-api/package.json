@@ -1,0 +1,26 @@
+{
+  "name": "vitals-api",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "test": "node --test security.test.js policy.test.js integration.test.js",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.1.0",
+    "express": "^5.1.0",
+    "multer": "^2.0.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "allowScripts": {
+    "better-sqlite3": true
+  }
+}

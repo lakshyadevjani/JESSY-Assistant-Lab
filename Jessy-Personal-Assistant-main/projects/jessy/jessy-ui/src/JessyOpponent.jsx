@@ -1,0 +1,14 @@
+import PropTypes from 'prop-types';
+import {useEffect,useState} from 'react';
+import {apiFetch,post} from './api';
+export default function JessyOpponent({enabled=false}){
+ const [topic,setTopic]=useState(''),[message,setMessage]=useState(''),[rows,setRows]=useState([]),[consent,setConsent]=useState(false),[history,setHistory]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
+ useEffect(()=>{apiFetch('/api/debates').then(r=>r.json()).then(setRows).catch(e=>setNotice(e.message));},[]);
+ async function debate(e){e.preventDefault();if(!topic.trim()||!message.trim()||!enabled||!consent||busy)return;setBusy(true);setConsent(false);setNotice('');try{const data=await post('/opponent',{topic:topic.trim(),message:message.trim(),consent:true,includeHistory:history});setRows(a=>[...a,{topic:topic.trim(),user_message:message.trim(),jessy_reply:data.reply}]);setMessage('');}catch(e){setNotice(e.message);}finally{setBusy(false);}}
+ async function clear(){if(!window.confirm('Delete all debate history from the local database?'))return;try{await apiFetch('/api/debates',{method:'DELETE'});setRows([]);setNotice('Debates cleared.');}catch(e){setNotice(e.message);}}
+ return <section className="chat-panel"><h2>Socratic debate</h2><p>Explore an argument with a conversational AI. Topic-specific context is only sent with your permission.</p>{!enabled&&<p className="notice">External AI is disabled on the server.</p>}<label htmlFor="debate-topic">Topic</label><input id="debate-topic" list="past-topics" maxLength={1000} value={topic} onChange={e=>setTopic(e.target.value)} placeholder="Enter or select a topic"/><datalist id="past-topics">{[...new Set(rows.map(r=>r.topic))].map(t=><option key={t} value={t}/>)}</datalist>
+ <div className="conversation">{rows.filter(r=>r.topic===topic.trim()).map((r,i)=><div key={r.id||i}><div className="message user-message"><small>You</small>{r.user_message}</div><div className="message assistant-message"><small>JESSY</small>{r.jessy_reply}</div></div>)}</div>
+ <form className="chat-panel" onSubmit={debate}><textarea aria-label="Debate message" maxLength={2000} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Make an argument"/><label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> Send this topic and message to Groq</label><label><input type="checkbox" checked={history} onChange={e=>setHistory(e.target.checked)}/> Include up to five previous exchanges on this topic</label><div className="button-row"><button disabled={!enabled||!consent||busy||!topic.trim()||!message.trim()}>Send argument</button><button type="button" className="secondary" disabled={busy} onClick={clear}>Clear debates</button></div></form><p role="status" className="notice">{notice||'No action is performed by the model.'}</p></section>;
+}
+
+JessyOpponent.propTypes={enabled:PropTypes.bool};
