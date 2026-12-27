@@ -18,7 +18,18 @@ jobs:
           cache-dependency-path: |
             Jessy-Personal-Assistant-main/jessy-core/vitals-api/package-lock.json
             Jessy-Personal-Assistant-main/projects/jessy/jessy-ui/package-lock.json
-      - run: npm ci && npm test
+      - run: npm ci && npm test && node --test hosted.test.mjs
         working-directory: Jessy-Personal-Assistant-main/jessy-core/vitals-api
       - run: npm ci && npm test && npm run lint && npm run build
         working-directory: Jessy-Personal-Assistant-main/projects/jessy/jessy-ui
+      - run: VITE_HOSTED_DEMO=1 npm run build
+        working-directory: Jessy-Personal-Assistant-main/projects/jessy/jessy-ui
+      - name: Hosted HTTP smoke
+        working-directory: Jessy-Personal-Assistant-main/jessy-core/vitals-api
+        run: |
+          JESSY_PUBLIC_ORIGIN=http://127.0.0.1:5050 PORT=5050 node hosted-server.mjs &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:5050/health && break; sleep 1; done
+          curl -fsS http://127.0.0.1:5050/ | grep -q 'Healthcare'
+          node --input-type=module -e 'const origin="http://127.0.0.1:5050";const headers={Origin:origin,"Content-Type":"application/json"};const r=await fetch(origin+"/api/demo/session",{method:"POST",headers,body:"{}"});if(r.status!==201)throw Error("session failed");const {token}=await r.json();const p=await fetch(origin+"/api/demo/command",{method:"POST",headers:{...headers,Authorization:"Bearer "+token},body:JSON.stringify({command:"reading",preset:"morning"})});if(!p.ok||(await p.json()).state.records.length!==5)throw Error("save failed");'

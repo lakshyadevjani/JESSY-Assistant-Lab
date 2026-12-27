@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: lakshya-jessy-health
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: cd Jessy-Personal-Assistant-main/jessy-core/vitals-api && npm ci --omit=dev && cd ../../projects/jessy/jessy-ui && npm ci --include=dev && VITE_HOSTED_DEMO=1 npm run build
+    startCommand: node Jessy-Personal-Assistant-main/jessy-core/vitals-api/hosted-server.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.24.0
+      - key: JESSY_PUBLIC_ORIGIN
+        value: https://lakshya-jessy-health.onrender.com

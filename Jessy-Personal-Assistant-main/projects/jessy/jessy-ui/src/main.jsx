@@ -1,10 +1,10 @@
-
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import App from './App';
+import './index.css';
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <BrowserRouter>
-    <App />
-  </BrowserRouter>
-);
+const root=ReactDOM.createRoot(document.getElementById('root'));
+if(import.meta.env.VITE_HOSTED_DEMO==='1'){
+  import('./Demo').then(({default:Demo})=>root.render(<Demo hosted/>));
+}else{
+  import('./App').then(({default:App})=>root.render(<BrowserRouter><App/></BrowserRouter>));
+}

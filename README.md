@@ -18,6 +18,24 @@ Open the local Vite URL. The default healthcare demo runs entirely in the browse
 
 [Try the public healthcare portfolio demo](https://lakshya-devjani-portfolio.onrender.com/demo/jessy-ai-assistant). The public demo component is shared with the standalone project.
 
+## Hosted healthcare workspace
+
+The Render configuration builds the same React healthcare dashboard with a dedicated Express server and isolated, memory-only SQLite workspaces. It accepts **only preset IDs and workflow commands**: three sample reading presets, four scripted healthcare-workflow questions, and three fixed simulated action types. Vitals history, chatbot responses and one-time action decisions are stored temporarily on the server; CSV export and the wellness timer run in the browser. There is no private operator login, real health input, external AI, voice capture, or webhook dispatch in this public build. Reload starts a new random-token workspace; reset replaces its stored state. Access expires after 30 minutes of inactivity. The server purges expired workspaces on its next API request, and restarts clear all state. Limits: 128 workspaces, 240 API calls/minute shared across visitors, 1 KiB JSON, 40 readings and 20 actions per workspace. The build excludes private operator modules and the server never imports the local API. Free hosting may sleep.
+
+Run the hosted version locally without credentials from the repository root:
+
+```bash
+cd Jessy-Personal-Assistant-main/jessy-core/vitals-api
+npm ci
+cd ../../projects/jessy/jessy-ui
+npm ci
+VITE_HOSTED_DEMO=1 npm run build
+cd ../../../jessy-core/vitals-api
+JESSY_PUBLIC_ORIGIN=http://127.0.0.1:5000 PORT=5000 node hosted-server.mjs
+```
+
+Use the shell's equivalent environment-variable syntax on Windows. Open http://127.0.0.1:5000. Do not enter real health information. The private operator mode remains separately available locally.
+
 ## Private operator mode
 
 In another shell, from the repository root:
@@ -41,6 +59,8 @@ Copy the generated token into the local `JESSY_API_TOKEN` setting (never commit 
 ```mermaid
 flowchart LR
   D[Browser demo / in-memory fixtures] --> S[Vitals / wellness / scripted action review]
+  H[Hosted React healthcare workspace] -->|Preset IDs and session token| E[Separate Express API]
+  E --> M[(Temporary in-memory SQLite)]
   B[Private React operator UI] -->|Bearer token| A[Express API / loopback]
   A --> DB[(Private SQLite)]
   A --> P[Consent and action policy]
@@ -55,6 +75,7 @@ flowchart LR
 # from jessy-core/vitals-api
 npm ci
 npm test
+node --test hosted.test.mjs
 npm audit
 # from projects/jessy/jessy-ui
 npm ci
@@ -64,7 +85,7 @@ npm run build
 npm audit
 ```
 
-Frontend checks cover sample validation, bounded history, fictional CSV, and one-time action review. Backend tests exercise real isolated SQLite storage, authentication, payload validation, direct-webhook denial, approval state transitions, duplicate approval, expiry, response limits, provider consent and failed dispatch recovery. External providers are represented with test doubles; no real notifications or user data are sent. Missing-model audio and cleanup are covered; actual voice synthesis/transcription and real n8n/Groq integrations require separate setup and validation.
+Hosted integration checks cover actual Express HTTP requests, SQLite isolation and reset, input rejection, expired tokens, shared request/session limits and one-time simulated decisions. Frontend checks cover sample validation, bounded history, fictional CSV, and one-time action review. Backend tests exercise real isolated SQLite storage, authentication, payload validation, direct-webhook denial, approval state transitions, duplicate approval, expiry, response limits, provider consent and failed dispatch recovery. External providers are represented with test doubles; no real notifications or user data are sent. Missing-model audio and cleanup are covered; actual voice synthesis/transcription and real n8n/Groq integrations require separate setup and validation.
 
 See [security and data boundaries](docs/SECURITY.md).
 
