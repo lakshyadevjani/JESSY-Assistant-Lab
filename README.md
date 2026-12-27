@@ -1,6 +1,6 @@
-# JESSY — Personal Assistant & Action Review Lab
+# JESSY — AI-Powered Healthcare & Wellness Assistant
 
-A single-operator academic prototype for conversational assistance, local voice processing, private record keeping, and human-reviewed automation. This release develops the original Jessy Team project while excluding its legacy databases, recordings and credential history.
+A single-operator academic healthcare and wellness assistant prototype for self-reported vitals, measurement history, wellness sessions, conversational assistance, local voice processing, private record keeping and human-reviewed automation. This release develops the original Jessy Team project while excluding its legacy databases, recordings and credential history.
 
 **Not a medical device, emergency service, autonomous agent, or production-ready service.** No medical diagnosis or clinical scoring is performed.
 
@@ -14,9 +14,9 @@ npm ci
 npm run dev
 ```
 
-Open the local Vite URL. The default demo runs entirely in the browser with fictional requests and scripted replies. Prepare a request, inspect the payload, then approve the simulation or deny it. Refresh resets the demo. No backend, credentials, microphone, AI provider or n8n is used in demo mode.
+Open the local Vite URL. The default healthcare demo runs entirely in the browser. Save fictional sample vitals, change the history chart metric, export the fictional CSV, preview scripted healthcare-workflow questions, start/finish a wellness timer and prepare, inspect, approve or deny simulated care requests. Refresh or Reset demo clears everything. No real health data, backend, credentials, microphone, AI provider or n8n is used in demo mode.
 
-![Actual browser-only demo with fictional action requests](docs/dashboard.png)
+[Try the public healthcare portfolio demo](https://lakshya-devjani-portfolio.onrender.com/demo/jessy-ai-assistant). The public demo component is shared with the standalone project.
 
 ## Private operator mode
 
@@ -40,7 +40,7 @@ Copy the generated token into the local `JESSY_API_TOKEN` setting (never commit 
 
 ```mermaid
 flowchart LR
-  D[Browser demo / in-memory fixtures] --> S[Scripted demo action review]
+  D[Browser demo / in-memory fixtures] --> S[Vitals / wellness / scripted action review]
   B[Private React operator UI] -->|Bearer token| A[Express API / loopback]
   A --> DB[(Private SQLite)]
   A --> P[Consent and action policy]
@@ -58,15 +58,16 @@ npm test
 npm audit
 # from projects/jessy/jessy-ui
 npm ci
+npm test
 npm run lint
 npm run build
 npm audit
 ```
 
-Tests exercise real isolated SQLite storage, authentication, payload validation, direct-webhook denial, approval state transitions, duplicate approval, expiry, response limits, provider consent and failed dispatch recovery. External providers are represented with test doubles; no real notifications or user data are sent. Missing-model audio and cleanup are covered; actual voice synthesis/transcription and real n8n/Groq integrations require separate setup and validation.
+Frontend checks cover sample validation, bounded history, fictional CSV, and one-time action review. Backend tests exercise real isolated SQLite storage, authentication, payload validation, direct-webhook denial, approval state transitions, duplicate approval, expiry, response limits, provider consent and failed dispatch recovery. External providers are represented with test doubles; no real notifications or user data are sent. Missing-model audio and cleanup are covered; actual voice synthesis/transcription and real n8n/Groq integrations require separate setup and validation.
 
 See [security and data boundaries](docs/SECURITY.md).
 
 ## Scope and provenance
 
-Originally developed as the Jessy Team academic personal assistant; this independent clean snapshot preserves the original modules and adds a safe preview, action review, consent and regression tests. Original history is retained privately. Existing database/recordings are intentionally excluded and should never be restored automatically. No open-source license has been added.
+Originally developed as the Jessy Team academic personal assistant; this independent clean snapshot preserves the original modules and adds a safe healthcare preview, action review, consent and regression tests. Original history is retained privately. Existing database/recordings are intentionally excluded and should never be restored automatically. No open-source license has been added.
